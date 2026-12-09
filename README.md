@@ -42,7 +42,7 @@ WHERE b.bill_type = '閣法' AND b.submitted_session = 217;
 語を含む法律案の本文:
 
 ```sql
-SELECT b.submitted_session, b.title, b.status, t.text_url
+SELECT b.submitted_session, b.title, b.status, t.source_url
 FROM shugiin.bills.texts AS t
 JOIN shugiin.bills.bills AS b USING (bill_type, submitted_session, bill_number)
 WHERE t.document_kind = '提出時法律案' AND t.text LIKE '%生成AI%'
@@ -52,13 +52,13 @@ ORDER BY b.submitted_session DESC;
 衆議院の付託委員会で議案を審査していた期間の会議録:
 
 ```sql
-SELECT b.title, m.date, m.meeting_name, m.meeting_url
+SELECT b.title, m.date, m.meeting_name, m.source_url
 FROM shugiin.bills.bill_sessions AS b
 JOIN kokkai.minutes.meetings AS m
   ON m.session = b.session
  AND m.house = '衆議院'
- AND m.meeting_name = b.shu_committee || '委員会'
- AND m.date BETWEEN b.shu_referred_date AND b.shu_committee_decided_date
+ AND m.meeting_name = b.lower_house_committee || '委員会'
+ AND m.date BETWEEN b.lower_house_referred_date AND b.lower_house_committee_decided_date
 WHERE b.bill_type = '閣法' AND b.submitted_session = 217 AND b.bill_number = 1
 ORDER BY m.date;
 ```

@@ -7,6 +7,9 @@ model-paths: ["models"]
 test-paths: ["tests"]
 macro-paths: ["macros", "shared/macros"]
 
+vars:
+  public_names: true
+
 clean-targets:
   - "target"
   - "dbt_packages"

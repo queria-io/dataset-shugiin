@@ -6,7 +6,7 @@ description: |-
   - 議案種類（bill_type）・提出回次（submitted_session）・議案番号（bill_number）で bills.bills と結合できます。修正案は、修正の対象になった議案の番号を持ちます
   - 提出時法律案は提出したときの本文です。修正されて成立した法律の条文は e_gov.laws.articles にあります
   - 本文情報が無い議案（予算・条約など）は入りません
-primary_key: [text_url, bill_type, submitted_session, bill_number]
+primary_key: [source_url, bill_type, submitted_session, bill_number]
 sources: [menu]
 columns:
   - name: bill_type
@@ -25,9 +25,11 @@ columns:
     description: 衆議院ホームページの本文情報の一覧の見出し（例 修正案2：第217回提出(可決)）。決議案は議案件名
   - name: text
     title: 本文
-  - name: text_url
-    title: 本文の URL
-  - name: honbun_url
+  - name: source_url
+    title: 出典の URL
+    description: この行の本文のページ（衆議院ホームページ）の URL
+  - name: text_list_url
     title: 本文情報の一覧の URL
-  - name: fetched_at
+    description: 議案の本文情報の一覧のページ。bills.bills・bills.bill_sessions の text_list_url と結合できます
+  - name: retrieved_at
     title: 取得日時
