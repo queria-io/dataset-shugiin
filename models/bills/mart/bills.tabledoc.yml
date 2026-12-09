@@ -1,11 +1,20 @@
 $schema: https://tabledoc.queria.io/schemas/table/v1.json
-title: 議案
-description: |-
-  衆議院ホームページの「議案」に載っている議案の一覧です。1 行が 1 件の議案で、最後に審議した国会での経過を持ちます。第142回国会（1998 年）から収録しています。
+title:
+  ja: 議案
+  en: Bills
+description:
+  ja: |-
+    衆議院ホームページの「議案」に掲載されている議案の一覧です。1 行が 1 件の議案で、最後に審議した国会での経過があります。第142回国会（1998 年）から収録しています。
 
-  - 議案種類（bill_type）・提出回次（submitted_session）・議案番号（bill_number）で 1 件に決まります。番号の無い承諾・決算などと修正案は入りません（bills.bill_sessions にあります）。同じ番号の回付案（例 参議院回付案（同意））も bills.bill_sessions にだけあります
-  - 成立した法律は law_num で e_gov.laws.laws（新しく制定した法律）・e_gov.laws.revisions（改正する法律）と結合できます
-  - 国会回次ごとの経過と、予備審査・付託の日付は bills.bill_sessions にあります
+    - 議案種類（bill_type）・提出回次（submitted_session）・議案番号（bill_number）で 1 件が決まります。番号の無い承諾・決算などと修正案は含みません（bills.bill_sessions にあります）。同じ番号の回付案（例 参議院回付案（同意））も bills.bill_sessions にだけあります
+    - 成立した法律は、law_num で e_gov.laws.laws（新しく制定した法律）・e_gov.laws.revisions（改正する法律）と結合できます
+    - 国会回次ごとの経過と、予備審査・付託の日付は bills.bill_sessions にあります
+  en: |-
+    List of the bills listed under "Bills" (議案) on the House of Representatives website. Each row is one bill, with its history in the last Diet session in which it was deliberated. It covers the 142nd Diet session (1998) onward.
+
+    - A bill is identified by bill type (bill_type), submitted session (submitted_session), and bill number (bill_number). Approvals, settlements, and similar items without a number, and amendments, are not included; they are in bills.bill_sessions. Returned bills with the same number (for example, the House of Councillors' returned bill (concurrence)) are also only in bills.bill_sessions.
+    - Enacted laws join by law_num with e_gov.laws.laws (newly enacted laws) and e_gov.laws.revisions (amending laws).
+    - The history for each Diet session, and the dates of preliminary review and referral, are in bills.bill_sessions.
 primary_key: [bill_type, submitted_session, bill_number]
 sources: [menu]
 columns:
