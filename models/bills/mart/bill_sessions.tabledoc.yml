@@ -1,12 +1,22 @@
 $schema: https://tabledoc.queria.io/schemas/table/v1.json
-title: 議案の審議経過（国会回次ごと）
-description: |-
-  衆議院ホームページの「議案」に載っている議案の審議経過です。1 行が、1 つの国会で審議した 1 件の議案です。第142回国会（1998 年）から収録しています。
+title:
+  ja: 議案の審議経過（国会回次ごと）
+  en: Bill deliberation history by Diet session
+description:
+  ja: |-
+    衆議院ホームページの「議案」に掲載されている議案の審議経過です。1 行が、1 つの国会で審議した 1 件の議案です。第142回国会（1998 年）から収録しています。
 
-  - 前の国会から継続審査になった議案は、審議した国会ごとに 1 行ずつあります。議案ごとの最新の経過は bills.bills にあります
-  - 修正案は番号（bill_number）が NULL の行です
-  - 委員会の名前は「委員会」を除いた書き方です（例 財務金融、政治改革に関する特別）。会議録 kokkai.minutes.meetings の meeting_name と結合するときは「委員会」を付けます
-  - 表の中で空の項目は、衆議院ホームページで未登録か、情報が無いことが確定したものです
+    - 前の国会から継続審査になった議案は、審議した国会ごとに 1 行あります。議案ごとの最新の経過は bills.bills にあります
+    - 修正案は、番号（bill_number）が NULL の行です
+    - 委員会の名前は「委員会」を除いた書き方です（例 財務金融、政治改革に関する特別）。会議録 kokkai.minutes.meetings の meeting_name と結合するときは、「委員会」を付けます
+    - 空の項目は、衆議院ホームページで未登録のものか、情報が無いことが確定したものです
+  en: |-
+    Deliberation history of the bills listed under "Bills" (議案) on the House of Representatives website. Each row is one bill deliberated in one Diet session. It covers the 142nd Diet session (1998) onward.
+
+    - A bill carried over from an earlier session has one row for each session in which it was deliberated. The latest history of each bill is in bills.bills.
+    - Amendments are the rows where bill_number is NULL.
+    - Committee names are written without the word "committee" (for example, 財務金融 or 政治改革に関する特別). To join with meeting_name in the Diet minutes, kokkai.minutes.meetings, append "委員会".
+    - An empty field is either not yet registered on the House of Representatives website or confirmed to have no information.
 primary_key: [session, progress_id]
 sources: [menu]
 columns:
