@@ -260,7 +260,7 @@ def published() -> tuple[set[int], set[str]]:
     con.execute(f"ATTACH 'ducklake:{working.replace(chr(39), chr(39) * 2)}' AS previous (READ_ONLY, META_TYPE 'sqlite')")
     try:
         sessions = {row[0] for row in con.sql(PUBLISHED_SESSIONS).fetchall()}
-        texts = {row[0] for row in con.sql("select text_url from previous.bills.texts").fetchall()}
+        texts = {row[0] for row in con.sql("select source_url from previous.bills.texts").fetchall()}
         return sessions, texts
     except duckdb.CatalogException as error:
         logger.info("  公開中の表が無い: %s", error)
@@ -272,9 +272,9 @@ def published() -> tuple[set[int], set[str]]:
 PUBLISHED_SESSIONS = """
 select s.session
 from previous.bills.bill_sessions as s
-left join (select distinct honbun_url from previous.bills.texts) as t on t.honbun_url = s.honbun_url
+left join (select distinct text_list_url from previous.bills.texts) as t on t.text_list_url = s.text_list_url
 group by s.session
-having count(s.honbun_url) = 0 or count(t.honbun_url) > 0
+having count(s.text_list_url) = 0 or count(t.text_list_url) > 0
 """
 
 

@@ -1,14 +1,25 @@
 $schema: https://tabledoc.queria.io/schemas/dataset/v1.json
 name: shugiin
-title: 衆議院
-description: |-
-  衆議院が公開するデータです。今は衆議院ホームページの「議案」に載っている議案の審議経過を収録しています。
+title:
+  ja: 衆議院
+  en: House of Representatives
+description:
+  ja: |-
+    衆議院が公開するデータです。今は衆議院ホームページの「議案」に載っている議案の審議経過を収録しています。
 
-  議案（bills）は、第142回国会（1998 年）からの法律案（閣法・衆法・参法）・予算・条約・承認・決議などの審議経過です。議案ごとの最新の経過（bills.bills）、国会回次ごとの経過（bills.bill_sessions）、提出時法律案・要綱・修正案などの本文（bills.texts）のテーブルがあります。提出者・提出会派、衆議院と参議院それぞれの付託委員会・審査結果・審議結果、衆議院での賛成会派・反対会派、公布年月日と法律番号を持ちます。毎週、新しい 3 回分の国会の経過を取得し直します。
+    議案（bills）は、第142回国会（1998 年）からの法律案（閣法・衆法・参法）・予算・条約・承認・決議などの審議経過です。議案ごとの最新の経過（bills.bills）、国会回次ごとの経過（bills.bill_sessions）、提出時法律案・要綱・修正案などの本文（bills.texts）のテーブルがあります。提出者・提出会派、衆議院と参議院それぞれの付託委員会・審査結果・審議結果、衆議院での賛成会派・反対会派、公布年月日と法律番号を持ちます。毎週、新しい 3 回分の国会の経過を取得し直します。
 
-  成立した法律は法令番号（law_num）で e_gov.laws の法令と改正履歴と、審議した国会・委員会・日付で kokkai.minutes.meetings と結合できます。
+    成立した法律は法令番号（law_num）で e_gov.laws の法令と改正履歴と、審議した国会・委員会・日付で kokkai.minutes.meetings と結合できます。
 
-  出典：衆議院ホームページ「議案」（https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/menu.htm）の議案の一覧・経過情報・本文情報から作成したものです。議案の本文は衆議院ホームページの表記のまま、改行を残したテキストにしています（表はセルをタブで区切ります）。
+    出典：衆議院ホームページ「議案」（https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/menu.htm）の議案の一覧・経過情報・本文情報から作成したものです。議案の本文は衆議院ホームページの表記のまま、改行を残したテキストにしています（表はセルをタブで区切ります）。
+  en: |-
+    Data published by the House of Representatives. It currently holds the deliberation history of the bills listed under "Bills" (議案) on the House of Representatives website.
+
+    Bills (bills) are the deliberation history of bills (cabinet bills, House of Representatives members' bills and House of Councillors members' bills), budgets, treaties, approvals, resolutions and others, from the 142nd Diet session (1998). There are tables for the latest history of each bill (bills.bills), the history for each Diet session (bills.bill_sessions), and the text of bills as submitted, outlines, amendments and others (bills.texts). It has the submitters and submitting caucuses, the committee referred to, the review result and the deliberation result in each of the House of Representatives and the House of Councillors, the caucuses that voted for and against in the House of Representatives, the promulgation date and the law number. Every week, the history of the latest three Diet sessions is retrieved again.
+
+    Enacted laws join by law number (law_num) with the laws and amendment history in e_gov.laws, and by the Diet session, committee and date of deliberation with kokkai.minutes.meetings.
+
+    Source: Created from the list of bills, the history information and the text information of "Bills" on the House of Representatives website (https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/menu.htm). The text of bills keeps the wording of the House of Representatives website as plain text with line breaks (table cells are separated by tabs).
 image: cover.png
 topics:
   - 国会

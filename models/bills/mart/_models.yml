@@ -5,7 +5,7 @@ models:
     columns:
       - name: session
         data_tests: [not_null]
-      - name: keika_id
+      - name: progress_id
         data_tests: [not_null]
       - name: bill_type
         data_tests: [not_null]
@@ -17,7 +17,7 @@ models:
         data_tests: [unique]
   - name: texts
     columns:
-      - name: text_url
+      - name: source_url
         data_tests: [not_null]
       - name: bill_number
         data_tests: [not_null]

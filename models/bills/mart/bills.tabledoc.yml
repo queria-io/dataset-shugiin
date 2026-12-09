@@ -1,11 +1,20 @@
 $schema: https://tabledoc.queria.io/schemas/table/v1.json
-title: 議案
-description: |-
-  衆議院ホームページの「議案」に載っている議案の一覧です。1 行が 1 件の議案で、最後に審議した国会での経過を持ちます。第142回国会（1998 年）から収録しています。
+title:
+  ja: 議案
+  en: Bills
+description:
+  ja: |-
+    衆議院ホームページの「議案」に掲載されている議案の一覧です。1 行が 1 件の議案で、最後に審議した国会での経過があります。第142回国会（1998 年）から収録しています。
 
-  - 議案種類（bill_type）・提出回次（submitted_session）・議案番号（bill_number）で 1 件に決まります。番号の無い承諾・決算などと修正案は入りません（bills.bill_sessions にあります）。同じ番号の回付案（例 参議院回付案（同意））も bills.bill_sessions にだけあります
-  - 成立した法律は law_num で e_gov.laws.laws（新しく制定した法律）・e_gov.laws.revisions（改正する法律）と結合できます
-  - 国会回次ごとの経過と、予備審査・付託の日付は bills.bill_sessions にあります
+    - 議案種類（bill_type）・提出回次（submitted_session）・議案番号（bill_number）で 1 件が決まります。番号の無い承諾・決算などと修正案は含みません（bills.bill_sessions にあります）。同じ番号の回付案（例 参議院回付案（同意））も bills.bill_sessions にだけあります
+    - 成立した法律は、law_num で e_gov.laws.laws（新しく制定した法律）・e_gov.laws.revisions（改正する法律）と結合できます
+    - 国会回次ごとの経過と、予備審査・付託の日付は bills.bill_sessions にあります
+  en: |-
+    List of the bills listed under "Bills" (議案) on the House of Representatives website. Each row is one bill, with its history in the last Diet session in which it was deliberated. It covers the 142nd Diet session (1998) onward.
+
+    - A bill is identified by bill type (bill_type), submitted session (submitted_session), and bill number (bill_number). Approvals, settlements, and similar items without a number, and amendments, are not included; they are in bills.bill_sessions. Returned bills with the same number (for example, the House of Councillors' returned bill (concurrence)) are also only in bills.bill_sessions.
+    - Enacted laws join by law_num with e_gov.laws.laws (newly enacted laws) and e_gov.laws.revisions (amending laws).
+    - The history for each Diet session, and the dates of preliminary review and referral, are in bills.bill_sessions.
 primary_key: [bill_type, submitted_session, bill_number]
 sources: [menu]
 columns:
@@ -31,34 +40,34 @@ columns:
     title: 議案提出会派
   - name: submitters
     title: 議案提出者一覧
-  - name: shu_received_date
+  - name: house_of_representatives_received_date
     title: 衆議院議案受理年月日
-  - name: shu_committee
+  - name: house_of_representatives_committee
     title: 衆議院付託委員会
-  - name: shu_committee_result
+  - name: house_of_representatives_committee_result
     title: 衆議院審査結果
     dimension: categorical
-  - name: shu_plenary_decided_date
+  - name: house_of_representatives_plenary_decided_date
     title: 衆議院審議終了年月日
-  - name: shu_plenary_result
+  - name: house_of_representatives_plenary_result
     title: 衆議院審議結果
     dimension: categorical
-  - name: shu_vote
+  - name: house_of_representatives_vote
     title: 衆議院審議時会派態度
-  - name: shu_yes_groups
+  - name: house_of_representatives_yes_groups
     title: 衆議院審議時賛成会派
-  - name: shu_no_groups
+  - name: house_of_representatives_no_groups
     title: 衆議院審議時反対会派
-  - name: san_received_date
+  - name: house_of_councillors_received_date
     title: 参議院議案受理年月日
-  - name: san_committee
+  - name: house_of_councillors_committee
     title: 参議院付託委員会
-  - name: san_committee_result
+  - name: house_of_councillors_committee_result
     title: 参議院審査結果
     dimension: categorical
-  - name: san_plenary_decided_date
+  - name: house_of_councillors_plenary_decided_date
     title: 参議院審議終了年月日
-  - name: san_plenary_result
+  - name: house_of_councillors_plenary_result
     title: 参議院審議結果
     dimension: categorical
   - name: promulgated_date
@@ -67,8 +76,10 @@ columns:
     title: 法律番号
   - name: law_num
     title: 法令番号
-    description: 例 令和七年法律第十三号。新しく制定した法律は e_gov.laws.laws の law_num、ほかの法律を改正する法律は e_gov.laws.revisions の amendment_law_num と結合できます
-  - name: keika_url
-    title: 経過情報の URL
-  - name: honbun_url
+    description: 例 令和七年法律第十三号。新しく制定した法律は e_gov.laws.laws の law_number、ほかの法律を改正する法律は e_gov.laws.revisions の amendment_law_number と結合できます
+  - name: source_url
+    title: 出典の URL
+    description: 最後に審議した国会での経過情報（衆議院ホームページの経過のページ）の URL
+  - name: text_list_url
     title: 本文情報の URL
+    description: 議案の本文情報の一覧のページ。bills.texts の text_list_url と結合できます
