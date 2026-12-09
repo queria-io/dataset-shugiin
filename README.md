@@ -57,8 +57,8 @@ FROM shugiin.bills.bill_sessions AS b
 JOIN kokkai.minutes.meetings AS m
   ON m.session = b.session
  AND m.house = '衆議院'
- AND m.meeting_name = b.lower_house_committee || '委員会'
- AND m.date BETWEEN b.lower_house_referred_date AND b.lower_house_committee_decided_date
+ AND m.meeting_name = b.house_of_representatives_committee || '委員会'
+ AND m.date BETWEEN b.house_of_representatives_referred_date AND b.house_of_representatives_committee_decided_date
 WHERE b.bill_type = '閣法' AND b.submitted_session = 217 AND b.bill_number = 1
 ORDER BY m.date;
 ```

@@ -39,58 +39,58 @@ columns:
     title: 議案提出会派
   - name: submitters
     title: 議案提出者一覧
-  - name: lower_house_preliminary_received_date
+  - name: house_of_representatives_preliminary_received_date
     title: 衆議院予備審査議案受理年月日
-  - name: lower_house_preliminary_referred_date
+  - name: house_of_representatives_preliminary_referred_date
     title: 衆議院予備付託年月日
-  - name: lower_house_preliminary_committee
+  - name: house_of_representatives_preliminary_committee
     title: 衆議院予備付託委員会
-  - name: lower_house_received_date
+  - name: house_of_representatives_received_date
     title: 衆議院議案受理年月日
-  - name: lower_house_referred_date
+  - name: house_of_representatives_referred_date
     title: 衆議院付託年月日
-  - name: lower_house_committee
+  - name: house_of_representatives_committee
     title: 衆議院付託委員会
     description: 委員会の審査を省略したときは「審査省略」
-  - name: lower_house_committee_decided_date
+  - name: house_of_representatives_committee_decided_date
     title: 衆議院審査終了年月日
-  - name: lower_house_committee_result
+  - name: house_of_representatives_committee_result
     title: 衆議院審査結果
     description: 例 可決、修正、否決、審査未了
     dimension: categorical
-  - name: lower_house_plenary_decided_date
+  - name: house_of_representatives_plenary_decided_date
     title: 衆議院審議終了年月日
-  - name: lower_house_plenary_result
+  - name: house_of_representatives_plenary_result
     title: 衆議院審議結果
     description: 例 可決、修正、否決、閉会中審査
     dimension: categorical
-  - name: lower_house_vote
+  - name: house_of_representatives_vote
     title: 衆議院審議時会派態度
     description: 例 全会一致、多数
-  - name: lower_house_yes_groups
+  - name: house_of_representatives_yes_groups
     title: 衆議院審議時賛成会派
-  - name: lower_house_no_groups
+  - name: house_of_representatives_no_groups
     title: 衆議院審議時反対会派
-  - name: upper_house_preliminary_received_date
+  - name: house_of_councillors_preliminary_received_date
     title: 参議院予備審査議案受理年月日
-  - name: upper_house_preliminary_referred_date
+  - name: house_of_councillors_preliminary_referred_date
     title: 参議院予備付託年月日
-  - name: upper_house_preliminary_committee
+  - name: house_of_councillors_preliminary_committee
     title: 参議院予備付託委員会
-  - name: upper_house_received_date
+  - name: house_of_councillors_received_date
     title: 参議院議案受理年月日
-  - name: upper_house_referred_date
+  - name: house_of_councillors_referred_date
     title: 参議院付託年月日
-  - name: upper_house_committee
+  - name: house_of_councillors_committee
     title: 参議院付託委員会
-  - name: upper_house_committee_decided_date
+  - name: house_of_councillors_committee_decided_date
     title: 参議院審査終了年月日
-  - name: upper_house_committee_result
+  - name: house_of_councillors_committee_result
     title: 参議院審査結果
     dimension: categorical
-  - name: upper_house_plenary_decided_date
+  - name: house_of_councillors_plenary_decided_date
     title: 参議院審議終了年月日
-  - name: upper_house_plenary_result
+  - name: house_of_councillors_plenary_result
     title: 参議院審議結果
     dimension: categorical
   - name: promulgated_date
