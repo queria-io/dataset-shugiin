@@ -21,101 +21,209 @@ primary_key: [session, progress_id]
 sources: [menu]
 columns:
   - name: session
-    title: 国会回次
-    description: この行の経過を審議した国会の回次
+    title:
+      ja: 国会回次
+      en: Diet session number
+    description:
+      ja: この行の経過を審議した国会の回次
+      en: Diet session number that deliberated the progress in this row
   - name: progress_id
-    title: 経過情報の ID
-    description: 衆議院ホームページの経過のページのファイル名
+    title:
+      ja: 経過情報の ID
+      en: Progress information ID
+    description:
+      ja: 衆議院ホームページの経過のページのファイル名
+      en: File name of the progress page on the House of Representatives website
   - name: bill_type
-    title: 議案種類
-    description: 衆法・参法・閣法・予算・条約・承認・承諾・決算・国有財産・国庫債務・ＮＨＫ決算・決議・規則・規程・議決
+    title:
+      ja: 議案種類
+      en: Bill type
+    description:
+      ja: 衆法・参法・閣法・予算・条約・承認・承諾・決算・国有財産・国庫債務・ＮＨＫ決算・決議・規則・規程・議決
+      en: House of Representatives bills, House of Councillors bills, Cabinet bills, budget, treaties, approvals, consents, settlement of accounts, national property, national treasury debt, NHK settlement of accounts, resolutions, rules, regulations, Diet resolutions
     dimension: categorical
   - name: submitted_session
-    title: 提出回次
-    description: 議案を提出した国会の回次
+    title:
+      ja: 提出回次
+      en: Submission round
+    description:
+      ja: 議案を提出した国会の回次
+      en: Diet session number in which the bill was submitted
   - name: bill_number
-    title: 議案番号
-    description: 提出回次と議案種類ごとの番号。承諾・決算などと修正案は NULL
+    title:
+      ja: 議案番号
+      en: Bill number
+    description:
+      ja: 提出回次と議案種類ごとの番号。承諾・決算などと修正案は NULL
+      en: Number for each submission session and bill type. NULL for "承諾" (approvals), "決算" (settlement of accounts), etc. and amendments
   - name: title
-    title: 議案件名
+    title:
+      ja: 議案件名
+      en: Bill title
   - name: status
-    title: 審議状況
-    description: この国会での審議状況（例 成立、未了、撤回、衆議院で閉会中審査）
+    title:
+      ja: 審議状況
+      en: Deliberation status
+    description:
+      ja: この国会での審議状況（例 成立、未了、撤回、衆議院で閉会中審査）
+      en: Deliberation status in this Diet session (e.g., "成立" (enacted), "未了" (not completed), "撤回" (withdrawn), "衆議院で閉会中審査" (carried over for deliberation while the House of Representatives is in recess))
     dimension: categorical
   - name: submitter
-    title: 議案提出者
-    description: 例 内閣、○○君外九名
+    title:
+      ja: 議案提出者
+      en: Bill submitter
+    description:
+      ja: 例 内閣、○○君外九名
+      en: 'Examples: "内閣" (the Cabinet), "○○君外九名" (Mr. ○○ and 9 others)'
   - name: submitter_groups
-    title: 議案提出会派
+    title:
+      ja: 議案提出会派
+      en: Parliamentary group submitting the bill
   - name: submitters
-    title: 議案提出者一覧
+    title:
+      ja: 議案提出者一覧
+      en: List of bill submitters
   - name: house_of_representatives_preliminary_received_date
-    title: 衆議院予備審査議案受理年月日
+    title:
+      ja: 衆議院予備審査議案受理年月日
+      en: House of Representatives preliminary review bill receipt date
   - name: house_of_representatives_preliminary_referred_date
-    title: 衆議院予備付託年月日
+    title:
+      ja: 衆議院予備付託年月日
+      en: House of Representatives preliminary referral date
   - name: house_of_representatives_preliminary_committee
-    title: 衆議院予備付託委員会
+    title:
+      ja: 衆議院予備付託委員会
+      en: House of Representatives committee for preliminary referral
   - name: house_of_representatives_received_date
-    title: 衆議院議案受理年月日
+    title:
+      ja: 衆議院議案受理年月日
+      en: House of Representatives bill receipt date
   - name: house_of_representatives_referred_date
-    title: 衆議院付託年月日
+    title:
+      ja: 衆議院付託年月日
+      en: House of Representatives referral date
   - name: house_of_representatives_committee
-    title: 衆議院付託委員会
-    description: 委員会の審査を省略したときは「審査省略」
+    title:
+      ja: 衆議院付託委員会
+      en: House of Representatives referral committee
+    description:
+      ja: 委員会の審査を省略したときは「審査省略」
+      en: '"審査省略" (deliberation omitted) when committee deliberation was omitted'
   - name: house_of_representatives_committee_decided_date
-    title: 衆議院審査終了年月日
+    title:
+      ja: 衆議院審査終了年月日
+      en: House of Representatives examination end date
   - name: house_of_representatives_committee_result
-    title: 衆議院審査結果
-    description: 例 可決、修正、否決、審査未了
+    title:
+      ja: 衆議院審査結果
+      en: House of Representatives examination result
+    description:
+      ja: 例 可決、修正、否決、審査未了
+      en: 'Examples: "可決" (passed), "修正" (amended), "否決" (rejected), "審査未了" (examination not completed)'
     dimension: categorical
   - name: house_of_representatives_plenary_decided_date
-    title: 衆議院審議終了年月日
+    title:
+      ja: 衆議院審議終了年月日
+      en: House of Representatives deliberation end date
   - name: house_of_representatives_plenary_result
-    title: 衆議院審議結果
-    description: 例 可決、修正、否決、閉会中審査
+    title:
+      ja: 衆議院審議結果
+      en: House of Representatives deliberation result
+    description:
+      ja: 例 可決、修正、否決、閉会中審査
+      en: 'Examples: "可決" (passed), "修正" (amended), "否決" (rejected), "閉会中審査" (continued examination while the Diet is closed)'
     dimension: categorical
   - name: house_of_representatives_vote
-    title: 衆議院審議時会派態度
-    description: 例 全会一致、多数
+    title:
+      ja: 衆議院審議時会派態度
+      en: Parliamentary group stance at House of Representatives deliberation
+    description:
+      ja: 例 全会一致、多数
+      en: 'Examples: "全会一致" (unanimous), "多数" (majority)'
   - name: house_of_representatives_yes_groups
-    title: 衆議院審議時賛成会派
+    title:
+      ja: 衆議院審議時賛成会派
+      en: Parliamentary groups in favor at House of Representatives deliberation
   - name: house_of_representatives_no_groups
-    title: 衆議院審議時反対会派
+    title:
+      ja: 衆議院審議時反対会派
+      en: Parliamentary groups opposed at House of Representatives deliberation
   - name: house_of_councillors_preliminary_received_date
-    title: 参議院予備審査議案受理年月日
+    title:
+      ja: 参議院予備審査議案受理年月日
+      en: House of Councillors preliminary review bill receipt date
   - name: house_of_councillors_preliminary_referred_date
-    title: 参議院予備付託年月日
+    title:
+      ja: 参議院予備付託年月日
+      en: House of Councillors preliminary referral date
   - name: house_of_councillors_preliminary_committee
-    title: 参議院予備付託委員会
+    title:
+      ja: 参議院予備付託委員会
+      en: House of Councillors preliminary referral committee
   - name: house_of_councillors_received_date
-    title: 参議院議案受理年月日
+    title:
+      ja: 参議院議案受理年月日
+      en: House of Councillors bill receipt date
   - name: house_of_councillors_referred_date
-    title: 参議院付託年月日
+    title:
+      ja: 参議院付託年月日
+      en: House of Councillors referral date
   - name: house_of_councillors_committee
-    title: 参議院付託委員会
+    title:
+      ja: 参議院付託委員会
+      en: House of Councillors referral committee
   - name: house_of_councillors_committee_decided_date
-    title: 参議院審査終了年月日
+    title:
+      ja: 参議院審査終了年月日
+      en: House of Councillors committee examination completion date
   - name: house_of_councillors_committee_result
-    title: 参議院審査結果
+    title:
+      ja: 参議院審査結果
+      en: House of Councillors committee examination result
     dimension: categorical
   - name: house_of_councillors_plenary_decided_date
-    title: 参議院審議終了年月日
+    title:
+      ja: 参議院審議終了年月日
+      en: House of Councillors deliberation completion date
   - name: house_of_councillors_plenary_result
-    title: 参議院審議結果
+    title:
+      ja: 参議院審議結果
+      en: House of Councillors deliberation result
     dimension: categorical
   - name: promulgated_date
-    title: 公布年月日
+    title:
+      ja: 公布年月日
+      en: Promulgation date
   - name: law_number
-    title: 法律番号
-    description: 公布された年の法律の番号
+    title:
+      ja: 法律番号
+      en: Law number
+    description:
+      ja: 公布された年の法律の番号
+      en: Law number of the year of promulgation
   - name: law_num
-    title: 法令番号
-    description: 例 令和七年法律第十三号。e-Gov 法令検索と同じ書き方で、新しく制定した法律は e_gov.laws.laws の law_number、ほかの法律を改正する法律は e_gov.laws.revisions の amendment_law_number と結合できます
+    title:
+      ja: 法令番号
+      en: Law number
+    description:
+      ja: 例 令和七年法律第十三号。e-Gov 法令検索と同じ書き方で、新しく制定した法律は e_gov.laws.laws の law_number、ほかの法律を改正する法律は e_gov.laws.revisions の amendment_law_number と結合できます
+      en: 'Example: "令和七年法律第十三号" (Act No. 13 of 2025). Same notation as e-Gov Law Search; newly enacted laws can be joined to law_number in e_gov.laws.laws, and laws amending other laws to amendment_law_number in e_gov.laws.revisions'
   - name: source_url
-    title: 出典の URL
-    description: この行の経過情報（衆議院ホームページの経過のページ）の URL
+    title:
+      ja: 出典の URL
+      en: Source URL
+    description:
+      ja: この行の経過情報（衆議院ホームページの経過のページ）の URL
+      en: URL of the progress information of this row (progress page on the House of Representatives website)
   - name: text_list_url
-    title: 本文情報の URL
-    description: 議案の本文情報の一覧のページ。bills.texts の text_list_url と結合できます
+    title:
+      ja: 本文情報の URL
+      en: URL of body text information
+    description:
+      ja: 議案の本文情報の一覧のページ。bills.texts の text_list_url と結合できます
+      en: Page listing the text information of bills. Can be joined with text_list_url in bills.texts
   - name: retrieved_at
-    title: 取得日時
+    title:
+      ja: 取得日時
+      en: Retrieval date and time
