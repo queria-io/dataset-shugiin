@@ -19,26 +19,52 @@ primary_key: [source_url, bill_type, submitted_session, bill_number]
 sources: [menu]
 columns:
   - name: bill_type
-    title: 議案種類
+    title:
+      ja: 議案種類
+      en: Bill type
     dimension: categorical
   - name: submitted_session
-    title: 提出回次
+    title:
+      ja: 提出回次
+      en: Submission round
   - name: bill_number
-    title: 議案番号
+    title:
+      ja: 議案番号
+      en: Bill number
   - name: document_kind
-    title: 本文の種類
-    description: 提出時法律案・要綱・修正案・決議案
+    title:
+      ja: 本文の種類
+      en: Body text type
+    description:
+      ja: 提出時法律案・要綱・修正案・決議案
+      en: Bills, outlines, amendments and draft resolutions as of submission
     dimension: categorical
   - name: document_title
-    title: 本文の見出し
-    description: 衆議院ホームページの本文情報の一覧の見出し（例 修正案2：第217回提出(可決)）。決議案は議案件名
+    title:
+      ja: 本文の見出し
+      en: Body text heading
+    description:
+      ja: 衆議院ホームページの本文情報の一覧の見出し（例 修正案2：第217回提出(可決)）。決議案は議案件名
+      en: 'Heading in the list of text information on the House of Representatives website (e.g. "修正案2：第217回提出(可決)" (amendment 2: submitted to the 217th session, passed)). For draft resolutions, the agenda item title'
   - name: text
-    title: 本文
+    title:
+      ja: 本文
+      en: Body text
   - name: source_url
-    title: 出典の URL
-    description: この行の本文のページ（衆議院ホームページ）の URL
+    title:
+      ja: 出典の URL
+      en: Source URL
+    description:
+      ja: この行の本文のページ（衆議院ホームページ）の URL
+      en: URL of the page with the text of this row (House of Representatives website)
   - name: text_list_url
-    title: 本文情報の一覧の URL
-    description: 議案の本文情報の一覧のページ。bills.bills・bills.bill_sessions の text_list_url と結合できます
+    title:
+      ja: 本文情報の一覧の URL
+      en: URL of the list of body text information
+    description:
+      ja: 議案の本文情報の一覧のページ。bills.bills・bills.bill_sessions の text_list_url と結合できます
+      en: Page listing the text information of bills. Can be joined with text_list_url in bills.bills and bills.bill_sessions
   - name: retrieved_at
-    title: 取得日時
+    title:
+      ja: 取得日時
+      en: Retrieval date and time
