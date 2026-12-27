@@ -76,3 +76,7 @@ ORDER BY m.date;
 出典：衆議院ホームページ「議案」（https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/menu.htm）の議案の一覧・経過情報・本文情報から作成したものです。
 
 衆議院ホームページの内容の利用条件は「[リンク・著作権等について](https://www.shugiin.go.jp/internet/itdb_annai.nsf/html/statics/link.html)」に従います。
+
+## ライセンス
+
+このリポジトリのコードのライセンスは [MIT](LICENSE.md) です。データには適用されません。データの利用条件は、出典の説明を確認してください。
