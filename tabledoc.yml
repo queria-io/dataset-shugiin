@@ -14,17 +14,29 @@ description:
     Source: Created from the list of bills, the history information and the text information of "Bills" on the House of Representatives website (https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/menu.htm). The text of bills keeps the wording of the House of Representatives website as plain text with line breaks (table cells are separated by tabs).
 image: cover.png
 topics:
-  - 国会
-  - 衆議院
-  - 参議院
-  - 議案
-  - 法案
-  - 法律案
-  - 閣法
-  - 議員立法
-  - 審議経過
-  - 委員会
-  - 会派
+  ja:
+    - 国会
+    - 衆議院
+    - 参議院
+    - 議案
+    - 法案
+    - 法律案
+    - 閣法
+    - 議員立法
+    - 審議経過
+    - 委員会
+    - 会派
+  en:
+    - National Diet
+    - House of Representatives
+    - House of Councillors
+    - bills and motions
+    - bills
+    - government-sponsored bills
+    - member-sponsored bills
+    - deliberation history
+    - committees
+    - parliamentary groups
 language: ja
 # 標準の利用許諾は無い。衆議院ホームページの「リンク・著作権等について」に従う。
 # 議案の本文は手を加えずにテキストにする（ホームページの内容を無断で改変しない、という条件のため）
