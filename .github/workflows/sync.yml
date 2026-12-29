@@ -21,7 +21,7 @@ jobs:
     uses: queria-io/dataset-shared/.github/workflows/sync.yml@main
     with:
       dataset_name: shugiin
-      # 初回は 100 分（GIAN_MAX_MINUTES）を超えたら取得し終えた国会回次までで止め、残りは次の回に取得する
+      # 100 分（GIAN_MAX_MINUTES）を超えたら、残りの国会回次と本文を次の回に回す
       timeout_minutes: 150
     secrets:
       DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}

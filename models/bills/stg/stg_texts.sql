@@ -9,6 +9,6 @@ select
     text,
     text_url as source_url,
     honbun_url as text_list_url,
-    fetched_at as retrieved_at
+    retrieved_at
 from {{ ref('raw_texts') }}
-qualify row_number() over (partition by text_url, bill_type, submitted_session, bill_number order by fetched_at desc) = 1
+qualify row_number() over (partition by text_url, bill_type, submitted_session, bill_number order by retrieved_at desc) = 1
