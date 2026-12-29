@@ -4,23 +4,22 @@
 前の国会から継続審査になった議案は、審議した国会ごとに一覧に載り、経過のページもそれぞれにある。
 1 行 = 1 つの国会で審議した 1 件の議案として、一覧の行と経過のページの項目を合わせて書く。
 
-経過は国会の閉会後も公布日などが書き足されるので、新しい RECENT_SESSIONS 回分は毎回取り直す。
-それより前の国会は、公開中の表にまだ無い回次だけを取得する。MAX_MINUTES 分を超えたら、
-取得し終えた回次までで止める。GIAN_REFETCH=1 のときは公開中の回次も含めてすべて取り直す
-（読み取りの規則を直したときに、古い回次へ反映するため）。経過のページが 404 の議案は、
-一覧の項目だけを書く。
+取得は shared/ingest.py の単位ごとの入れ替えで行う。取得した行は shugiin._source に残る。
 
-本文情報のある議案は、本文情報の一覧から提出時法律案・要綱・修正案のページをたどり、
-本文を手を加えずにテキストにして書く（決議案は本文のページが直接ある）。
+- 議案（_source.bill_sessions）の単位は国会回次。経過は国会の閉会後も公布日などが書き足されるので、
+  新しい RECENT_SESSIONS 回分は毎回取り直す。それより前の国会は、まだ取得していない回次だけを取得する。
+  経過のページが 404 の議案は、一覧の項目だけを書く
+- 本文（_source.texts）の単位は議案の本文情報の一覧のページ。そこから提出時法律案・要綱・修正案の
+  ページをたどり、本文を手を加えずにテキストにして書く（決議案は本文のページが直接ある）。
+  新しい RECENT_SESSIONS 回分の議案は、一覧に載っているページが増えたときだけ取り直す
 
-出力: data/gian/<回次>.ndjson.gz（議案）、data/gian/texts/<回次>.ndjson.gz（本文）
+MAX_MINUTES 分を超えたら残りの単位を次の回に回す。GIAN_REFRESH=1 のときは取得済みの単位もすべて
+取り直す（読み取りの規則を直したときに、古い回次へ反映するため）。
 
-データソース: 衆議院ホームページ 議案情報
+取得元: 衆議院ホームページ 議案情報
 https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/menu.htm
 """
 
-import gzip
-import json
 import logging
 import os
 import re
@@ -29,18 +28,22 @@ from datetime import UTC, datetime
 from html import unescape
 from pathlib import Path
 
-from shared.fetch import fetch, replacing
-from shared.scripts import fdl_read
+from shared.fetch import fetch
+from shared.ingest import Result, ingest, seed, stored_versions, working_catalog, write_rows
 
 logger = logging.getLogger("pipelines")
 
 BASE = "https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/"
 USER_AGENT = "dataset-shugiin (+https://github.com/queria-io/dataset-shugiin)"
-OUTPUT = Path("data/gian")
+BILLS = "shugiin._source.bill_sessions"
+TEXTS = "shugiin._source.texts"
 RECENT_SESSIONS = 3
 # Sync の timeout_minutes (150) から dbt build と fdl commit・push の時間を引いた残り
 MAX_MINUTES = int(os.environ.get("GIAN_MAX_MINUTES", "100"))
-REFETCH = os.environ.get("GIAN_REFETCH") == "1"
+# MAX_MINUTES のうち議案に使う割合。残りは本文に使う
+BILLS_SHARE = 0.7
+REFRESH = os.environ.get("GIAN_REFRESH") == "1"
+SETTLED = "settled"
 # サイトに負荷をかけないよう、1 ページずつ 2 秒空ける
 INTERVAL_SECONDS = 2.0
 
@@ -183,27 +186,23 @@ def body_text(html: str) -> str:
     return "\n".join(line.rstrip(" \t") for line in plain.splitlines() if line.strip(" \t\r"))
 
 
-def documents(row: dict, published: set[str]) -> list[dict]:
-    """1 件の議案の本文のページを取得する。本文情報が無い議案は空。
+def pages(row: dict, index: str | None) -> list[tuple[str, str]]:
+    """1 件の議案の本文のページの（見出し, BASE からのパス）。決議案は本文情報のページが本文。"""
+    path = row["honbun_url"].removeprefix(BASE)
+    if "/ketsugian/" in path:
+        return [(row["title"], path)]
+    return [(label, "honbun/" + href) for label, href in document_links(index or "")]
 
-    本文は提出後に変わらないので、公開中の bills.texts にある本文のページ（published）は取得しない。
-    """
-    path = (row["honbun_url"] or "").removeprefix(BASE)
-    if not path:
-        return []
-    resolution = "/ketsugian/" in path
-    pages = (
-        [(row["title"], path)] if resolution
-        else [(label, "honbun/" + href) for label, href in document_links(get(path, not_found_ok=True) or "")]
-    )
+
+def documents(row: dict, index: str | None) -> list[dict]:
+    """1 件の議案の本文のページを取得する。index は本文情報の一覧のページ。"""
     return [
         {
             "bill_type": row["bill_type"], "submitted_session": row["submitted_session"],
             "bill_number": row["bill_number"], "document_kind": document_kind(href),
             "document_title": label, "text": body, "text_url": BASE + href, "honbun_url": row["honbun_url"],
         }
-        for label, href in pages
-        if BASE + href not in published
+        for label, href in pages(row, index)
         if (page := get(href, not_found_ok=True)) and (body := page_text(href, page))
     ]
 
@@ -240,92 +239,117 @@ def split(raw: str, n: int) -> list[str]:
     return (parts + [""] * n)[:n]
 
 
-def published() -> tuple[set[int], set[str]]:
-    """公開中の bills.bill_sessions にあり本文も取得済みの国会回次と、公開中の本文の URL。
-    FDL_WORKING が無いか、表がまだ無ければ空。
-
-    本文情報のある議案があるのに bills.texts に本文が 1 件も無い回次は、本文を取得する前に
-    公開した回次なので、取得し直す。
-    """
-    working = os.environ.get("FDL_WORKING")
-    if not working:
-        return set(), set()
-    import duckdb
-
-    con = duckdb.connect(config={"custom_user_agent": os.environ.get("QUERIA_USER_AGENT", "")})
-    con.execute("INSTALL ducklake; LOAD ducklake; INSTALL httpfs; LOAD httpfs;")
-    # 非公開のデータセットは、dbt と同じくリポジトリのトークンで読む (shared/scripts/fdl_read.py)
-    for statement in fdl_read.statements():
-        con.execute(statement)
-    con.execute(f"ATTACH 'ducklake:{working.replace(chr(39), chr(39) * 2)}' AS previous (READ_ONLY, META_TYPE 'sqlite')")
-    try:
-        sessions = {row[0] for row in con.sql(PUBLISHED_SESSIONS).fetchall()}
-        texts = {row[0] for row in con.sql("select source_url from previous.bills.texts").fetchall()}
-        return sessions, texts
-    except duckdb.CatalogException as error:
-        logger.info("  公開中の表が無い: %s", error)
-        return set(), set()
-    finally:
-        con.close()
+BILL_TEXT = (
+    "keika_id bill_type title status keika_url honbun_url submitter submitter_groups submitters "
+    "shu_preliminary_received shu_preliminary_referred shu_preliminary_committee shu_received shu_referred "
+    "shu_committee shu_committee_decided shu_committee_result shu_plenary_decided shu_plenary_result "
+    "shu_vote shu_yes_groups shu_no_groups san_preliminary_received san_preliminary_referred "
+    "san_preliminary_committee san_received san_referred san_committee san_committee_decided "
+    "san_committee_result san_plenary_decided san_plenary_result promulgated law_number law_num"
+).split()
+BILL_NUMBERS = ["session", "submitted_session", "bill_number"]
+TEXT_TEXT = "bill_type document_kind document_title text text_url honbun_url".split()
 
 
-PUBLISHED_SESSIONS = """
-select s.session
-from previous.bills.bill_sessions as s
-left join (select distinct text_list_url from previous.bills.texts) as t on t.text_list_url = s.text_list_url
-group by s.session
-having count(s.text_list_url) = 0 or count(t.text_list_url) > 0
-"""
+def schema(text: list[str], numbers: list[str]):
+    import pyarrow as pa
+
+    return pa.schema([
+        *((name, pa.int32()) for name in numbers),
+        *((name, pa.string()) for name in text),
+        ("retrieved_at", pa.timestamp("us", tz="UTC")),
+    ])
 
 
-def sessions_to_fetch(available: list[int], published: set[int], has_catalog: bool) -> list[int]:
-    """取得する国会回次を、新しい順に返す。PR のビルド確認は最新の 1 回だけ。"""
-    newest = sorted(available, reverse=True)
-    if not has_catalog:
-        return newest[:1]
-    return [s for i, s in enumerate(newest) if i < RECENT_SESSIONS or s not in published]
-
-
-def fetch_session(session: int, fetched_at: str, output: Path, seen: set[str], published_texts: set[str]) -> int:
+def fetch_session(session: str, out: Path) -> None:
+    retrieved_at = datetime.now(UTC)
     rows = [
-        {**row, **fields, "law_num": law_num(fields.get("promulgated"), fields.get("law_number")), "fetched_at": fetched_at}
-        for row in list_rows(get(f"kaiji{session}.htm"), session)
+        {**row, **fields, "law_num": law_num(fields.get("promulgated"), fields.get("law_number")), "retrieved_at": retrieved_at}
+        for row in list_rows(get(f"kaiji{session}.htm"), int(session))
         for page in [get(f"keika/{row['keika_id']}.htm", not_found_ok=True)]
         for fields in [keika_fields(page) if page else {}]
     ]
     if not rows:
-        raise SystemExit(f"第{session}回国会の一覧に議案が無い（ページの形が変わった？）")
-    # 継続審査の議案は前の国会と同じ本文のページを指すので、本文情報の URL ごとに 1 回だけ取得する。
-    # seen はこの取得で先に（新しい国会で）取得した本文情報の URL
-    unique = {row["honbun_url"]: row for row in rows if row["honbun_url"] and row["honbun_url"] not in seen}
-    seen.update(unique)
-    texts = [{**doc, "fetched_at": fetched_at} for row in unique.values() for doc in documents(row, published_texts)]
-    write(output / f"{session}.ndjson.gz", rows)
-    write(output / "texts" / f"{session}.ndjson.gz", texts)
-    logger.info("  第%d回国会: %d 件、本文 %d 件", session, len(rows), len(texts))
-    return len(rows)
+        raise RuntimeError(f"第{session}回国会の一覧に議案が無い（ページの形が変わった？）")
+    write_rows(rows, out, schema(BILL_TEXT, BILL_NUMBERS))
 
 
-def write(path: Path, rows: list[dict]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with replacing(path) as partial, gzip.open(partial, "wt", encoding="utf-8") as f:
-        f.writelines(json.dumps(row, ensure_ascii=False) + "\n" for row in rows)
+def session_units(available: list[int]) -> dict[str, str | None]:
+    """国会回次 → バージョン。新しい順に並べ、新しい RECENT_SESSIONS 回分は毎回取り直す。"""
+    newest = sorted(available, reverse=True)
+    return {str(s): None if i < RECENT_SESSIONS else SETTLED for i, s in enumerate(newest)}
 
 
-def download_gian(output: Path = OUTPUT) -> int:
+# 本文情報のある議案。継続審査の議案は前の国会と同じ本文情報を指すので、いちばん新しい国会の行を使う
+BILLS_WITH_TEXT = f"""
+select honbun_url, arg_max(bill_type, session), arg_max(submitted_session, session),
+    arg_max(bill_number, session), arg_max(title, session), max(session)
+from {BILLS}
+where honbun_url is not null
+group by honbun_url
+order by max(session) desc, honbun_url
+"""
+
+# 公開中の本文。載せ替えのときに 1 回だけ、取り直さずに _source.texts へ写す
+PUBLISHED_TEXTS = """
+select text_list_url as _unit, submitted_session, bill_number, bill_type, document_kind, document_title,
+    text, source_url as text_url, text_list_url as honbun_url, retrieved_at
+from shugiin.bills.texts
+"""
+
+
+def text_version(row: dict, index: str | None) -> str:
+    """本文情報の一覧に載っているページ。ページが増えたら取り直す。"""
+    return " ".join(href for _, href in pages(row, index))
+
+
+def seed_texts(con) -> None:
+    import duckdb
+
+    try:
+        units = [u for (u,) in con.execute("select distinct text_list_url from shugiin.bills.texts").fetchall()]
+    except duckdb.CatalogException:
+        return
+    seed(TEXTS, dict.fromkeys(units, SETTLED), PUBLISHED_TEXTS, con=con)
+
+
+def download_texts(con, recent: int, max_minutes: float) -> Result:
+    """取得済みの議案の本文を取得する。recent は毎回確かめる国会回次のうち、いちばん古い回次。"""
+    names = ["honbun_url", "bill_type", "submitted_session", "bill_number", "title", "session"]
+    bills = {row[0]: dict(zip(names, row, strict=True)) for row in con.execute(BILLS_WITH_TEXT).fetchall()}
+    stored = stored_versions(con, TEXTS)
+    indexes: dict[str, str | None] = {}
+
+    def index(url: str) -> str | None:
+        if url not in indexes:
+            path = url.removeprefix(BASE)
+            indexes[url] = None if "/ketsugian/" in path else get(path, not_found_ok=True)
+        return indexes[url]
+
+    # 新しい国会の議案は、一覧のページを読んでバージョンを決める。取得済みで、それより前の国会の議案は読まない
+    units = {
+        url: text_version(bill, index(url)) if bill["session"] >= recent or url not in stored else stored[url]
+        for url, bill in bills.items()
+    }
+
+    def fetch_texts(url: str, out: Path) -> None:
+        retrieved_at = datetime.now(UTC)
+        rows = [{**doc, "retrieved_at": retrieved_at} for doc in documents(bills[url], index(url))]
+        write_rows(rows, out, schema(TEXT_TEXT, ["submitted_session", "bill_number"]))
+
+    return ingest(TEXTS, units, fetch_texts, refresh=REFRESH, max_minutes=max_minutes, batch=50, con=con)
+
+
+def download_gian() -> tuple[Result, Result]:
     has_catalog = bool(os.environ.get("FDL_WORKING"))
-    published_sessions, published_texts = (set(), set()) if REFETCH else published()
-    targets = sessions_to_fetch(sessions(get("pulldown.htm")), published_sessions, has_catalog)
-    logger.info("  取得する国会回次: %s", targets)
-    output.mkdir(parents=True, exist_ok=True)
-    fetched_at = datetime.now(UTC).isoformat()
-    deadline = time.monotonic() + MAX_MINUTES * 60
-    total = 0
-    seen: set[str] = set()
-    for session in targets:
-        total += fetch_session(session, fetched_at, output, seen, published_texts)
-        if time.monotonic() > deadline:
-            # 取得し終えた回次までを公開し、次のビルドで残りの回次を取得する
-            logger.info("  %d 分を超えたので第%d回国会までで止める", MAX_MINUTES, session)
-            break
-    return total
+    units = session_units(sessions(get("pulldown.htm")))
+    recent = min(int(s) for s, version in units.items() if version is None)
+    with working_catalog("shugiin") as con:
+        if has_catalog:
+            seed_texts(con)
+        else:
+            # PR のビルド確認は最新の 1 回だけ
+            units = dict(list(units.items())[:1])
+        bills = ingest(BILLS, units, fetch_session, refresh=REFRESH, max_minutes=MAX_MINUTES * BILLS_SHARE, con=con)
+        texts = download_texts(con, recent, MAX_MINUTES * (1 - BILLS_SHARE))
+    return bills, texts

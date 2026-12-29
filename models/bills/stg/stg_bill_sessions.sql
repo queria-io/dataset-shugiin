@@ -39,5 +39,5 @@ select
     law_num,
     keika_url as source_url,
     honbun_url as text_list_url,
-    fetched_at as retrieved_at
+    retrieved_at
 from {{ ref('raw_bill_sessions') }}

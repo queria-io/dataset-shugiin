@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: source
+    database: shugiin
+    schema: _source
+    tables:
+      - name: bill_sessions
+      - name: texts

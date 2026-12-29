@@ -1,6 +1,6 @@
 import unittest
 
-from pipelines.gian import body_text, document_kind, document_links, keika_fields, kanji, law_num, list_rows, sessions, sessions_to_fetch
+from pipelines.gian import body_text, document_kind, document_links, keika_fields, kanji, law_num, list_rows, pages, session_units, sessions, text_version
 
 LIST = """
 <table><caption class="txt04b">閣法の一覧</caption>
@@ -70,11 +70,10 @@ class SessionsTest(unittest.TestCase):
     def test_reads_pulldown(self):
         self.assertEqual(sessions('<OPTION value="kaiji222.htm">第222回</OPTION><OPTION value="kaiji142.htm">'), [142, 222])
 
-    def test_fetches_recent_and_unpublished(self):
-        available = list(range(142, 223))
-        published = set(range(142, 220)) - {150}
-        self.assertEqual(sessions_to_fetch(available, published, True), [222, 221, 220, 150])
-        self.assertEqual(sessions_to_fetch(available, set(), False), [222])
+    def test_recent_sessions_are_always_fetched(self):
+        units = session_units(list(range(142, 223)))
+        self.assertEqual(list(units)[:4], ["222", "221", "220", "219"])
+        self.assertEqual([units[s] for s in ("222", "221", "220", "219", "142")], [None, None, None, "settled", "settled"])
 
 
 INDEX = """
@@ -98,6 +97,15 @@ class DocumentsTest(unittest.TestCase):
         self.assertEqual([href for _, href in links], ["houan/g21709001.htm", "syuuseian/15_902.htm", "youkou/g21709001.htm"])
         self.assertEqual([document_kind(href) for _, href in links], ["提出時法律案", "修正案", "要綱"])
         self.assertEqual(document_kind("honbun/ketsugian/g14217001.htm"), "決議案")
+
+    def test_version_is_the_pages_of_the_index(self):
+        bill = {"honbun_url": "https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/honbun/g21709001.htm", "title": "法律案"}
+        self.assertEqual(text_version(bill, INDEX), "honbun/houan/g21709001.htm honbun/syuuseian/15_902.htm honbun/youkou/g21709001.htm")
+        self.assertEqual(text_version(bill, None), "")
+
+    def test_resolution_is_its_own_page(self):
+        bill = {"honbun_url": "https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/honbun/ketsugian/g14217001.htm", "title": "決議案"}
+        self.assertEqual(pages(bill, None), [("決議案", "honbun/ketsugian/g14217001.htm")])
 
     def test_body_keeps_lines_and_drops_header_and_footer(self):
         self.assertEqual(body_text(BODY), "　　　政治資金規正法の一部を改正する法律案\n　第二十一条第一項中「「以下」に改め\nる。")
